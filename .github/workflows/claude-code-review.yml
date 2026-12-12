@@ -1,0 +1,36 @@
+name: Claude Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+jobs:
+  claude-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Run Claude Code Review
+        id: claude-review
+        uses: anthropics/claude-code-action@v1
+        with:
+          show_full_output: true
+          # 認証: Claudeサブスクリプション（Pro/Max等）の場合は `claude setup-token` で発行したトークン
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Claude Console のAPIキーを使う場合は上の行を削除し、次の行を有効化
+          # anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+
+          plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git"
+          plugins: "code-review@claude-plugins-official"
+          # --comment を付けるとPRにインラインコメントとして投稿（外すと結果はログのみ）
+          prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
+          # インラインコメント用MCPサーバーは --allowedTools で指定したときだけ起動するため必須
+          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
