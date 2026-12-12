@@ -30,3 +30,4 @@ Visual Studio Codeで「Reopen in Container」を選択すると、自動的に�
 - Claude Codeの最新版インストール
 
 ※ Dev Containerを利用する際は、事前にDockerのインストールが必要です。
+Claude Code Review の動作確認用の変更です。
